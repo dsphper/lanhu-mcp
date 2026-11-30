@@ -29,6 +29,8 @@
 
 一个面向蓝湖设计交付与需求阅读的 [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 服务器。由 MCP 提供来源数据和资源，大模型结合画面理解并适配目标工程。
 
+**v1.10.1：修复 Docker Playwright（libatomic）以及导入稿 418 切图。** [版本说明](RELEASE_NOTES_v1.10.1.md) · [下载 Release](https://github.com/dsphper/lanhu-mcp/releases/latest)
+
 **v1.10.0：团队级设计稿搜索 + `lanhu_get_designs` 分页/搜索/分组过滤。** [版本说明](RELEASE_NOTES_v1.10.0.md) · [下载 Release](https://github.com/dsphper/lanhu-mcp/releases/latest) · [LOCAL-STDIO](LOCAL-STDIO.md)
 
 **v1.9.1：HTTP 按请求隔离蓝湖 Cookie，多人可共用同一服务。** [版本说明](RELEASE_NOTES_v1.9.1.md) · [下载 Release](https://github.com/dsphper/lanhu-mcp/releases/latest) · [LOCAL-STDIO](LOCAL-STDIO.md)

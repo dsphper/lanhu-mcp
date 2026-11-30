@@ -17,9 +17,9 @@ from datetime import datetime, timezone, timedelta
 from typing import Annotated, Optional, Union, List, Any
 
 # BEGIN EMBEDDED LANHU_DESIGN (generated; run scripts/embed_lanhu_design.py)
-_EMBEDDED_LANHU_DESIGN_SHA256 = "763752a441a96a81337f5fbffa48fdbb1a2c8330f46dbe480de468ce4220a0ac"
-_EMBEDDED_LANHU_DESIGN_ZIP = """UEsDBBQAAAAIAAAAIVz8AWMHVQAAAFoAAAAYAAAAbGFuaHVfZGVzaWduL19faW5pdF9fLnB5JcwxCoAwDAXQvaf45AClHsDJVcHJ
-NRQbNSAptFrw9grODx4RLVKqZpOEJFV3gzRNYqsgWkKsVa5PTm1SHmy5YIx23JiG2RORc8ztH5jRgzrfBR/IvVBLAwQUAAAACAAA
+_EMBEDDED_LANHU_DESIGN_SHA256 = "1f70ea81c999e907e6faee28cf182935254b3ad1c015716af8b7ad9cc64997f1"
+_EMBEDDED_LANHU_DESIGN_ZIP = """UEsDBBQAAAAIAAAAIVzLa6EGVQAAAFoAAAAYAAAAbGFuaHVfZGVzaWduL19faW5pdF9fLnB5JcwxCoAwDAXQvaf45ADFHsDJVcHJ
+NRQTtSAptFrw9grODx4RLVpqyqYC0Zp2g7YkaqsimiDWqtcnZ2paHmy5YIx23JiG2RORc8ztH5jRg4IPnQ/kXlBLAwQUAAAACAAA
 ACFc10dGHIwRAABSOgAAFwAAAGxhbmh1X2Rlc2lnbi9pbnN0YWxsLnB5rRv9c9u29Xf9FSh7t1KpzNhZmmvdKndOoqzeGttnO7tt
 ro8HkZCFmiJVgrSjZvnf994DQAIUJUu96QdbBIH3hfcNKAiC01xVPMsYZw+ilDMpUvYLz+c140qJik3rPM0Ekzmr5oIlRSrzO8bv
 RF59o1hWJDxjj0V5r5Y8EdFgcA2TPry9YEqUAI4t+IqVdc6KnPG8AAg4lMxlLiLGTivFSqGKukwE+3h5OmIlpynVnOdMVmowk5lQ
@@ -458,7 +458,7 @@ jWGOGY5zOld2o5rumQdt8N3sj81MX5NW77vACAWS/aLqDOnwhK7B7Y0R/fjUVYF2prtzgy2Uy8LyiXEV
 djHfskp+4rKAYk1sWoxvXek96TgNbWUT87ez03hkR49dBqZDiD5qvidh+a4yNYF93X2DOHDMFy7qGe2czF9VEXxD79lAH3zq6MHc
 EMzbGjuPoA7Fv+4r1MJ/wwoqrrB3MgLskgdLd3lmFV4+OPLV8669er6+JPFwr/c9zG/YozKTPc/SzJx6NOMVdL83jNeMDccWv98Z
 4tLRknMRgLxH7yvtaKtOzCe2Gq3/v1bF8Qo/XP1oq90tB8xu3LnHKa297GgvHbRMtnCfnwzQoqmb7X7/B1BLAQIUAxQAAAAIAAAA
-IVz8AWMHVQAAAFoAAAAYAAAAAAAAAAAAAACkAQAAAABsYW5odV9kZXNpZ24vX19pbml0X18ucHlQSwECFAMUAAAACAAAACFc10dG
+IVzLa6EGVQAAAFoAAAAYAAAAAAAAAAAAAACkAQAAAABsYW5odV9kZXNpZ24vX19pbml0X18ucHlQSwECFAMUAAAACAAAACFc10dG
 HIwRAABSOgAAFwAAAAAAAAAAAAAApAGLAAAAbGFuaHVfZGVzaWduL2luc3RhbGwucHlQSwECFAMUAAAACAAAACFcPpzIoCoaAADX
 UgAAFQAAAAAAAAAAAAAApAFMEgAAbGFuaHVfZGVzaWduL21lZGlhLnB5UEsBAhQDFAAAAAgAAAAhXEvub3dwGQAAG2AAABkAAAAA
 AAAAAAAAAKQBqSwAAGxhbmh1X2Rlc2lnbi9ub3JtYWxpemUucHlQSwECFAMUAAAACAAAACFcSpqfh80iAABNgAAAFwAAAAAAAAAA
@@ -7164,6 +7164,35 @@ def _format_available_designs(designs: List[dict]) -> List[str]:
     return lines
 
 
+async def _designs_from_single_image(extractor: LanhuExtractor, params: dict) -> dict:
+    """Sketch/导入稿等项目的列表接口 /api/project/images 会 418，单图 /api/project/image 仍可用。"""
+    image_id = params.get("doc_id")
+    if not image_id:
+        raise ValueError("missing image_id")
+    info = await extractor._fetch_image_info(params["project_id"], image_id)
+    design = {
+        "index": 1,
+        "id": image_id,
+        "name": info.get("name") or "",
+        "width": info.get("width"),
+        "height": info.get("height"),
+        "url": info.get("url"),
+        "has_comment": bool(info.get("has_comment", False)),
+        "update_time": info.get("update_time"),
+        "sectors": [],
+    }
+    return {
+        "status": "success",
+        "project_name": info.get("project_name") or "",
+        "total_sectors": 0,
+        "ungrouped_design_count": 1,
+        "sectors": [],
+        "total_designs": 1,
+        "designs": [design],
+        "list_api_bypassed": True,
+    }
+
+
 async def _get_designs_internal(extractor: LanhuExtractor, url: str, include_sector_paths: bool = False) -> dict:
     """内部函数：获取设计图列表"""
     # 解析URL获取参数
@@ -7207,12 +7236,39 @@ async def _get_designs_internal(extractor: LanhuExtractor, url: str, include_sec
     except Exception as e:
         sector_warning = str(e)
 
-    # 发送请求
+    # 发送请求。非原生/导入项目的列表接口常返回 HTTP 418，此时若 URL 带了
+    # image_id（detailDetach），改走单图接口，避免切图和分析被列表接口卡住。
     response = await extractor.client.get(api_url)
-    response.raise_for_status()
+    try:
+        response.raise_for_status()
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code == 418 and params.get("doc_id"):
+            fallback = await _designs_from_single_image(extractor, params)
+            if sector_warning:
+                fallback["sector_warning"] = f"Failed to load project sectors: {sector_warning}"
+            return fallback
+        if exc.response.status_code == 418:
+            return {
+                "status": "error",
+                "message": (
+                    "Design list API returned HTTP 418 (common for Sketch/imported projects). "
+                    "Open the specific design (detailDetach URL with image_id) and retry, "
+                    "or call lanhu_get_design_slices / lanhu_get_design_overview with that URL."
+                ),
+            }
+        raise
+
     data = response.json()
 
     if data.get('code') != '00000':
+        if params.get("doc_id"):
+            try:
+                fallback = await _designs_from_single_image(extractor, params)
+                if sector_warning:
+                    fallback["sector_warning"] = f"Failed to load project sectors: {sector_warning}"
+                return fallback
+            except Exception:
+                pass
         return {
             'status': 'error',
             'message': data.get('msg', 'Unknown error')
@@ -7911,18 +7967,42 @@ async def lanhu_get_design_slices(
             store = MessageStore(project_id)
             store.record_collaborator(user_name, user_role)
         
-        # 1. 获取设计图列表
-        designs_data = await _get_designs_internal(extractor, url)
-
-        if designs_data['status'] != 'success':
-            return {
-                'status': 'error',
-                'message': designs_data.get('message', 'Failed to get designs')
-            }
-
         # 2. 解析URL获取参数（提前解析，用于后续匹配和 API 调用）
         params = extractor.parse_url(url)
         image_id_from_url = params.get('doc_id')  # parse_url 会把 image_id 解析为 doc_id
+
+        # 1. 获取设计图列表。列表接口 418 时，带 image_id 的 URL 会走单图兜底。
+        designs_data = await _get_designs_internal(extractor, url)
+
+        if designs_data['status'] != 'success':
+            if not image_id_from_url:
+                return {
+                    'status': 'error',
+                    'message': designs_data.get('message', 'Failed to get designs')
+                }
+            target_design = {
+                'id': image_id_from_url,
+                'name': design_name.strip() or image_id_from_url,
+            }
+            slices_data = await extractor.get_design_slices_info(
+                image_id=target_design['id'],
+                team_id=params.get('team_id'),
+                project_id=params['project_id'],
+                include_metadata=include_metadata
+            )
+            ai_workflow_guide = {
+                "next_tools": ["lanhu_get_design_overview", "lanhu_inspect_design_region", "lanhu_export_design_assets"],
+                "identity": "Select stable design/node/asset IDs; layer names are labels only.",
+                "quality": "Use original source bytes and verify actual dimensions; 2x is not always the original scale.",
+                "automation": "Use the caller's existing platform and quality preferences without repeated prompts.",
+                "legacy_scope": "This tool lists URLs. Use the new export tool to download, validate and bundle assets.",
+                "list_api_bypassed": True,
+            }
+            return {
+                'status': 'success',
+                **slices_data,
+                'ai_workflow_guide': ai_workflow_guide
+            }
 
         # 3. 查找指定的设计图
         # 支持：精确名称匹配、index 数字匹配、模糊/归一化匹配、image_id 匹配
@@ -8672,7 +8752,7 @@ except ModuleNotFoundError as exc:
     if missing_name != "PIL" and missing_name != "lanhu_design" and not missing_name.startswith("lanhu_design."):
         raise
 
-    __version__ = "1.10.0"
+    __version__ = "1.10.1"
     DesignService = None
 
     class DesignError(Exception):

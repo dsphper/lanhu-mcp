@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-11-30
+
+### Fixed
+- Docker image installs `libatomic1` before Playwright's driver runs, so `playwright install --with-deps chromium` no longer exits 127 (#140).
+- Sketch/imported projects that 418 on `/api/project/images` fall back to the single-image API when the URL has `image_id`, unblocking `lanhu_get_designs` / `lanhu_get_design_slices` (#116).
+
+See [v1.10.1 release notes](RELEASE_NOTES_v1.10.1.md).
+
 ## [1.10.0] - 2026-11-30
 
 ### Added
