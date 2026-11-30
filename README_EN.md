@@ -588,7 +588,7 @@ Existing project-level tools still require a project reference.
 | `lanhu_get_pages` | Get prototype page list | Must call before analyzing requirements |
 | `lanhu_get_ai_analyze_page_result` | Analyze prototype pages; return full images and full-width detail strips for long pages | Extract requirement details |
 | `lanhu_inspect_requirement_region` | Return focused visual evidence by text, block ID, tile ID, or source coordinates | Resolve references such as “these two fields”, “below”, or “inside the red box” |
-| `lanhu_get_designs` | Get UI design list | Must call before viewing designs |
+| `lanhu_get_designs` | Get UI design list (offset/limit pagination, name search, sector filter) | Must call before viewing designs |
 | `lanhu_search_team_designs` | Search design/group names across team projects and return source references | Only the team link/ID and application name are known |
 | `lanhu_get_ai_analyze_design_result` | Analyze UI designs | View design drafts |
 | `lanhu_get_design_slices` | Get legacy slice URLs and metadata | Inspect available resources without installing files |
