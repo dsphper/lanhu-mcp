@@ -14,6 +14,8 @@
 
 A [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for reading Lanhu design documents, Axure prototypes, UI designs and source assets, with a server-local team message board.
 
+**v1.10.2 prefers URL `image_id` over names, refuses silent duplicate-name picks, and counts designer-exported slices by default.** See [the release notes](RELEASE_NOTES_v1.10.2.md) and [the GitHub Release](https://github.com/dsphper/lanhu-mcp/releases/latest).
+
 **v1.10.1 fixes Docker Playwright (`libatomic1`) and HTTP 418 on imported-design slice APIs.** See [the release notes](RELEASE_NOTES_v1.10.1.md) and [the GitHub Release](https://github.com/dsphper/lanhu-mcp/releases/latest).
 
 **v1.10.0 adds team-wide design search and paginated/filtered `lanhu_get_designs`.** See [the release notes](RELEASE_NOTES_v1.10.0.md) and [the GitHub Release](https://github.com/dsphper/lanhu-mcp/releases/latest).
@@ -595,7 +597,7 @@ Existing project-level tools still require a project reference.
 | `lanhu_get_designs` | Get UI design list (offset/limit pagination, name search, sector filter) | Must call before viewing designs |
 | `lanhu_search_team_designs` | Search design/group names across team projects and return source references | Only the team link/ID and application name are known |
 | `lanhu_get_ai_analyze_design_result` | Analyze UI designs | View design drafts |
-| `lanhu_get_design_slices` | Get legacy slice URLs and metadata | Inspect available resources without installing files |
+| `lanhu_get_design_slices` | Get legacy slice URLs (`image_id` wins; default `exported_asset` only) | Inspect available resources without installing files |
 | `lanhu_get_design_overview` | Pin a version and return a visual snapshot with stable node IDs | Start visual implementation from a specific design |
 | `lanhu_inspect_design_region` | Inspect a region or nodes, clean/numbered crops, text runs and asset candidates | Connect visible elements to source specifications |
 | `lanhu_export_design_assets` | Download and verify original/SVG/raster variants; return a portable bundle | Install selected assets on the coding agent's machine |

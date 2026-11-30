@@ -29,6 +29,8 @@
 
 一个面向蓝湖设计交付与需求阅读的 [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) 服务器。由 MCP 提供来源数据和资源，大模型结合画面理解并适配目标工程。
 
+**v1.10.2：image_id 优先于名称、同名画板不再静默取第一个、切图默认只计设计师导出。** [版本说明](RELEASE_NOTES_v1.10.2.md) · [下载 Release](https://github.com/dsphper/lanhu-mcp/releases/latest)
+
 **v1.10.1：修复 Docker Playwright（libatomic）以及导入稿 418 切图。** [版本说明](RELEASE_NOTES_v1.10.1.md) · [下载 Release](https://github.com/dsphper/lanhu-mcp/releases/latest)
 
 **v1.10.0：团队级设计稿搜索 + `lanhu_get_designs` 分页/搜索/分组过滤。** [版本说明](RELEASE_NOTES_v1.10.0.md) · [下载 Release](https://github.com/dsphper/lanhu-mcp/releases/latest) · [LOCAL-STDIO](LOCAL-STDIO.md)
@@ -551,7 +553,7 @@ AI 会自动：
 | `lanhu_inspect_design_region` | 局部裁图、编号、样式与资源ID | 大模型结合视觉定位元素 |
 | `lanhu_export_design_assets` | 下载校验原始素材并提供资源包 | 自动安装到客户端工程 |
 | `lanhu_get_ai_analyze_design_result` | 分析UI设计图 | 查看设计稿 |
-| `lanhu_get_design_slices` | 获取切图信息 | 下载图标、素材 |
+| `lanhu_get_design_slices` | 获取切图信息（`image_id` 优先；默认只计设计师导出的切图） | 下载图标、素材 |
 | `lanhu_say` | 发布留言 | 团队协作、@提醒 |
 | `lanhu_say_list` | 查看留言列表 | 查询历史消息 |
 | `lanhu_say_detail` | 查看留言详情 | 查看完整内容 |

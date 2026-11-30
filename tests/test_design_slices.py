@@ -4,6 +4,8 @@ import asyncio
 import sys
 from pathlib import Path
 
+import pytest
+
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
@@ -115,3 +117,83 @@ def test_get_design_slices_info_includes_photoshop_assets_marked_only_as_isasset
     assert first["format"] == "png"
     assert first["size"] == "196x57"
     assert first["position"] == {"x": 428, "y": 978}
+    assert first["asset_kind"] == "exported_asset"
+    assert result["kind"] == "exported_asset"
+    assert result["total_candidates"] == 1
+
+
+def _image_payload(json_url="https://example.com/design.json"):
+    return {
+        "code": "00000",
+        "result": {
+            "name": "Board",
+            "width": 375,
+            "height": 812,
+            "versions": [{"version_info": "v1", "json_url": json_url}],
+        },
+    }
+
+
+def test_default_slice_kind_excludes_sketch_image_fills():
+    json_payload = {
+        "info": [
+            {
+                "id": "export-1",
+                "name": "icon",
+                "exportable": True,
+                "image": {
+                    "imageUrl": "https://cdn.example.com/icon.png",
+                    "size": {"width": 24, "height": 24},
+                },
+            },
+            {
+                "id": "fill-1",
+                "name": "photo-fill",
+                "ddsImage": {
+                    "imageUrl": "https://cdn.example.com/fill.png",
+                    "size": {"width": 100, "height": 80},
+                },
+            },
+        ]
+    }
+    extractor = LanhuExtractor()
+    extractor.client = _RoutingClient(_image_payload(), json_payload)  # type: ignore[assignment]
+    try:
+        exported = asyncio.run(
+            extractor.get_design_slices_info(image_id="img-1", project_id="proj-1", include_metadata=False)
+        )
+        everything = asyncio.run(
+            extractor.get_design_slices_info(
+                image_id="img-1", project_id="proj-1", include_metadata=False, kind="all"
+            )
+        )
+    finally:
+        asyncio.run(extractor.close())
+
+    assert exported["total_slices"] == 1
+    assert exported["total_candidates"] == 2
+    assert exported["slices"][0]["name"] == "icon"
+    assert exported["slices"][0]["asset_kind"] == "exported_asset"
+    assert everything["total_slices"] == 2
+    assert {item["asset_kind"] for item in everything["slices"]} == {"exported_asset", "render_fallback"}
+
+
+def test_missing_json_url_does_not_raise_keyerror():
+    image_payload = {
+        "code": "00000",
+        "result": {
+            "name": "Imported",
+            "width": 1,
+            "height": 1,
+            "versions": [{"version_info": "v1"}],
+        },
+    }
+    extractor = LanhuExtractor()
+    extractor.client = _RoutingClient(image_payload, {})  # type: ignore[assignment]
+    try:
+        with pytest.raises(ValueError, match="json_url"):
+            asyncio.run(
+                extractor.get_design_slices_info(image_id="img-1", project_id="proj-1")
+            )
+    finally:
+        asyncio.run(extractor.close())

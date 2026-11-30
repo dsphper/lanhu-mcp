@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.2] - 2026-11-30
+
+### Fixed
+- Design matching prefers URL `image_id` over a conflicting name; duplicate names return `ambiguous` candidates instead of the first board.
+- `lanhu_get_design_slices` defaults to designer-exported assets (`kind=exported_asset`) so fill layers are not counted as Lanhu slices (#87). Pass `kind=all` for the previous mix.
+- Missing `json_url` / version data returns a clear error instead of `KeyError: 'json_url'` (#18).
+
+See [v1.10.2 release notes](RELEASE_NOTES_v1.10.2.md).
+
 ## [1.10.1] - 2026-11-30
 
 ### Fixed

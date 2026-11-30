@@ -41,6 +41,8 @@ correct result and pass its `project_url` and `design_id` into the workflow belo
 These are three new tools, in addition to the existing design listing tools.
 The legacy full-HTML and slice-list tools remain available. Their output is a
 reference, and the slice-list tool itself still does not install assets.
+`lanhu_get_design_slices` prefers URL `image_id` over names, returns `ambiguous`
+when names collide, and defaults to designer-exported assets only.
 
 ## Identity and version rules
 

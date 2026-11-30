@@ -81,7 +81,7 @@ async def test_slices_tool_skips_list_when_detail_url_and_list_fails(monkeypatch
     async def fake_list(extractor, url, include_sector_paths=False):
         return {"status": "error", "message": "HTTP 418 from design list API"}
 
-    async def fake_slices(self, image_id, team_id=None, project_id=None, include_metadata=True):
+    async def fake_slices(self, image_id, team_id=None, project_id=None, include_metadata=True, kind="exported_asset"):
         return {
             "design_id": image_id,
             "design_name": "Imported board",
