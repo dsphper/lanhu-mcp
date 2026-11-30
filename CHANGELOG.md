@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-11-30
+
+### Added
+- `lanhu_search_team_designs`: search design and group names across a team's accessible projects from a team link or `tid` (#138, closes #137).
+- `lanhu_get_designs` pagination (`offset`/`limit`), name `search`, and `sector` filter so large projects are not truncated by client output budgets (#141).
+
+### Fixed
+- Strip wrapping quotes from `MCP_TRANSPORT` / `SERVER_HOST` / `SERVER_PORT` so Docker `--env-file` quoted values still start the server (#141).
+
+See [v1.10.0 release notes](RELEASE_NOTES_v1.10.0.md).
+
 ## [1.9.1] - 2026-11-17
 
 ### Fixed
